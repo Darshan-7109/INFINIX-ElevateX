@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Sign In to ElevateX Placement Preparation & Progress Tracking Platform.">
+  <title>Student Sign In · ElevateX</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #94a3b8;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border-soft); padding: 0.85rem 1.5rem; }
+    .topbar-inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.15rem; color: var(--primary); text-decoration: none; }
+    .home-link { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .login-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
+    .login-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); width: 100%; max-width: 470px; padding: 2.25rem 2rem; }
+    .login-header { text-align: center; margin-bottom: 1.6rem; }
+    .student-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.22rem 0.7rem; border-radius: 999px; margin-bottom: 0.55rem; }
+    .login-header h1 { font-size: 1.48rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .login-header p { color: var(--muted); font-size: 0.88rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.28rem; margin-bottom: 1.15rem; }
+    .form-label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .form-input { width: 100%; min-height: 46px; border: 1px solid #94a3b8; border-radius: 8px; padding: 0.68rem 0.85rem; font-size: max(1rem, 1em); color: var(--text); background: var(--surface); }
+    .form-input:user-invalid { border-color: #dc2626; }
+    .form-input:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.28); outline-offset: 1px; border-color: var(--primary); }
+    .toggle-pass { position: absolute; right: 0.55rem; background: none; border: none; color: var(--primary); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0.35rem 0.5rem; border-radius: 6px; }
+    .btn-submit { width: 100%; min-height: 48px; background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 0.78rem 1rem; font-size: 0.96rem; font-weight: 700; cursor: pointer; margin-top: 0.35rem; }
+    .btn-submit:hover { background: var(--primary-dark); }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+    .alert { padding: 0.75rem 0.9rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.1rem; display: none; }
+    .alert-error { background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534; }
+    .quick-fill { margin-top: 1.65rem; padding-top: 1.3rem; border-top: 1px dashed var(--border-soft); }
+    .quick-fill-title { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.7rem; text-align: center; }
+    .quick-btns { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+    .btn-quick { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 8px; padding: 0.62rem 0.8rem; text-align: left; cursor: pointer; color: var(--text); font-size: 0.82rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .btn-quick:hover { background: #eff6ff; border-color: #bfdbfe; color: var(--primary); }
+    .btn-quick small { color: var(--muted); font-weight: 500; font-size: 0.74rem; }
+    footer { text-align: center; padding: 1.25rem; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border-soft); background: var(--surface); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">ElevateX</a>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <a href="/" class="home-link">Home</a>
+        <a href="/signup.html" style="background:#eff6ff;color:var(--primary);border:1px solid #bfdbfe;padding:0.4rem 0.85rem;border-radius:6px;font-size:0.85rem;font-weight:700;text-decoration:none;">Student Sign Up →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-wrapper">
+    <section class="login-card" aria-labelledby="login-heading">
+      <div class="login-header">
+        <span class="student-pill">Student Portal Only</span>
+        <h1 id="login-heading">Student Sign In</h1>
+        <p>Log in with your Student Register Number or Email to open your Placement Workspace &amp; Public Q&amp;A.</p>
+      </div>
+
+      <div class="alert alert-error" id="error-alert" role="alert" aria-live="assertive"></div>
+      <div class="alert alert-success" id="success-alert" role="status" aria-live="polite"></div>
+
+      <form id="login-form" method="POST" action="/api/v1/auth/login" aria-labelledby="login-heading" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="identifier">
+            <span>Student Register Number or Email *</span>
+            <span style="font-size:0.75rem;color:var(--primary);">e.g. 23CS101</span>
+          </label>
+          <input type="text" id="identifier" name="identifier" class="form-input" required placeholder="23CS101 or email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password *</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" class="form-input" required placeholder="Enter password" autocomplete="current-password" enterkeyhint="done" style="padding-right:3.8rem;">
+            <button type="button" class="toggle-pass" id="toggle-pass" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit">Sign In to Student Workspace →</button>
+      </form>
+
+      <div style="margin-top:1.25rem;text-align:center;font-size:0.86rem;color:var(--muted);">
+        New student? <a href="/signup.html" style="color:var(--primary);font-weight:700;text-decoration:none;">Create Student Account →</a>
+      </div>
+
+      <div class="quick-fill">
+        <div class="quick-fill-title">1-Click Demo Student Accounts (Test Peer Q&amp;A Across Students)</div>
+        <div class="quick-btns">
+          <button type="button" class="btn-quick" data-id="23CS101" data-pass="password123">
+            <strong>Vignesh K (Student · 23CS101)</strong>
+            <small>Full Prep Dashboard + 1 Reply</small>
+          </button>
+          <button type="button" class="btn-quick" data-id="23CS102" data-pass="password123">
+            <strong>Ananya R (Student · 23CS102)</strong>
+            <small>Answer Peer Questions &amp; Track</small>
+          </button>
+          <button type="button" class="btn-quick" data-id="23CS103" data-pass="password123">
+            <strong>Rohan M (Student · 23CS103)</strong>
+            <small>Answer Peer Questions &amp; Track</small>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>ElevateX · Student Placement Preparation &amp; Progress Tracking Platform</footer>
+
+  <script>
+    const form = document.getElementById("login-form");
+    const identifierInput = document.getElementById("identifier");
+    const passwordInput = document.getElementById("password");
+    const togglePassBtn = document.getElementById("toggle-pass");
+    const submitBtn = document.getElementById("btn-submit");
+    const errorAlert = document.getElementById("error-alert");
+    const successAlert = document.getElementById("success-alert");
+
+    togglePassBtn.addEventListener("click", () => {
+      const showing = passwordInput.type === "text";
+      passwordInput.type = showing ? "password" : "text";
+      togglePassBtn.setAttribute("aria-pressed", String(!showing));
+      togglePassBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      togglePassBtn.textContent = showing ? "Show" : "Hide";
+    });
+
+    function showError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.style.display = "block";
+      successAlert.style.display = "none";
+    }
+
+    function showSuccess(msg) {
+      successAlert.textContent = msg;
+      successAlert.style.display = "block";
+      errorAlert.style.display = "none";
+    }
+
+    async function doLogin(identifier, password) {
+      if (!identifier) {
+        identifierInput.setAttribute("aria-invalid", "true");
+        showError("Please enter your Student Register Number or Email.");
+        identifierInput.focus();
+        return;
+      }
+      identifierInput.removeAttribute("aria-invalid");
+
+      if (!password) {
+        passwordInput.setAttribute("aria-invalid", "true");
+        showError("Please enter your password.");
+        passwordInput.focus();
+        return;
+      }
+      passwordInput.removeAttribute("aria-invalid");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing In…";
+      errorAlert.style.display = "none";
+
+      try {
+        const response = await fetch("/api/v1/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ regNo: identifier, email: identifier, password })
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          const authData = data.data;
+          const user = {
+            id: authData.userId,
+            regNo: authData.regNo,
+            name: authData.name,
+            email: authData.email,
+            role: authData.role
+          };
+          localStorage.setItem("jwt", authData.token);
+          localStorage.setItem("user", JSON.stringify(user));
+
+          showSuccess(`Welcome back, ${user.name}! Loading Student Workspace…`);
+          setTimeout(() => { window.location.href = "/student.html"; }, 450);
+        } else {
+          showError(data.message || "Invalid student credentials.");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In to Student Workspace →";
+        }
+      } catch (err) {
+        showError("Cannot reach ElevateX server.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In to Student Workspace →";
+      }
+    }
+
+    identifierInput.addEventListener("input", () => identifierInput.removeAttribute("aria-invalid"));
+    passwordInput.addEventListener("input", () => passwordInput.removeAttribute("aria-invalid"));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin(identifierInput.value.trim(), passwordInput.value);
+    });
+
+    document.querySelectorAll(".btn-quick").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const pass = btn.dataset.pass;
+        identifierInput.value = id;
+        passwordInput.value = pass;
+        doLogin(id, pass);
+      });
+    });
+  </script>
+</body>
+</html>

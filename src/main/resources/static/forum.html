@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Public Student Q&amp;A | ElevateX</title>
+  <link rel="stylesheet" href="/css/forum.css">
+  <style>
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1.5rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .switch {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.2rem;
+    }
+    .switch a {
+      padding: 0.35rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .switch a:hover {
+      color: var(--text);
+    }
+    .switch a.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .qa-columns {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .qa-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+    .stack-col {
+      display: grid;
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:1.5rem;">
+      <a class="brand" href="/" aria-label="ElevateX Platform">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/></svg>
+        <span>ElevateX</span>
+      </a>
+      <nav class="switch" aria-label="Portal Navigation">
+        <a href="/">Home</a>
+        <a href="/student.html">Student Workspace</a>
+        <a href="/forum.html" class="active" aria-current="page">Public Student Q&amp;A</a>
+      </nav>
+    </div>
+    <div style="display:flex;gap:0.65rem;align-items:center;">
+      <span class="role-badge" id="student-user-badge" hidden>Student</span>
+      <button class="button button-secondary button-small" id="refresh-button" type="button" hidden>↻ Refresh</button>
+      <a href="/login.html" class="button button-secondary button-small" id="switch-student-link" hidden>Switch Student</a>
+      <button class="button button-secondary button-small" id="signout-button" type="button" hidden>Sign Out</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section id="forum-workspace" hidden>
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">ELEVATEX STUDENT COMMUNITY</span>
+          <h1>Public Student Q&amp;A Exchange</h1>
+          <p class="page-description">Send any question publicly to fellow students. The moment one student answers, the question closes for all other students and the reply goes straight to the asker.</p>
+        </div>
+      </div>
+
+      <div id="page-error" class="notice notice-error" role="alert" hidden></div>
+      <div id="page-success" class="notice notice-success" role="status" hidden></div>
+
+      <div class="qa-columns">
+        <div class="stack-col">
+          <section class="card" aria-labelledby="ask-title">
+            <h2 class="section-heading" id="ask-title">Send a Question Publicly</h2>
+            <p class="section-description">Broadcast to all open student feeds until one fellow student replies.</p>
+            <form id="question-form" class="forum-form" novalidate>
+              <label class="field-label" for="question-title">Question Title *</label>
+              <input class="text-input" id="question-title" name="title" type="text" maxlength="200"
+                     placeholder="What placement or coding question do you need help with?" required>
+
+              <label class="field-label" for="question-category">Topic *</label>
+              <select class="text-input" id="question-category" name="category" required>
+                <option value="Placement">Placement</option>
+                <option value="Internships">Internships</option>
+                <option value="Academics">Academics</option>
+                <option value="Higher Studies">Higher Studies</option>
+              </select>
+
+              <label class="field-label" for="question-body">Your Question *</label>
+              <textarea class="text-input textarea-input" id="question-body" name="questionBody" rows="4"
+                        maxlength="10000" placeholder="Describe what you've tried or where you are stuck..." required></textarea>
+              <div class="field-meta"><span>Up to 10,000 characters</span><span id="body-count">0 / 10000</span></div>
+
+              <button class="button button-primary submit-button" type="submit">
+                <span class="button-label">Send Question Publicly</span><span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="questions-column" aria-labelledby="mine-list-title">
+            <h2 class="section-heading" id="mine-list-title">My Sent Questions &amp; Delivered Replies</h2>
+            <p class="section-description">Only you receive the reply once a fellow student answers your question.</p>
+            <div id="my-question-list" class="question-list" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <section class="questions-column" aria-labelledby="public-list-title">
+          <h2 class="section-heading" id="public-list-title">Public Questions from Other Students</h2>
+          <p class="section-description">Help a peer out! As soon as you send a reply, it goes to the asking student and disappears for everyone else.</p>
+          <div id="public-question-list" class="question-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="connection-message" id="auth-required-box" hidden>
+      <span class="eyebrow">STUDENT LOGIN REQUIRED</span>
+      <h1>Sign in with your Student Account</h1>
+      <p>Only logged-in students can send public questions and reply to fellow students on ElevateX.</p>
+      <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="/login.html" class="button button-primary">Student Sign In →</a>
+        <a href="/signup.html" class="button button-secondary">Create Student Account</a>
+      </div>
+    </section>
+  </main>
+  <script src="/js/forum.js" defer></script>
+</body>
+</html>

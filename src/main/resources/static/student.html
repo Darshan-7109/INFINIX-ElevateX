@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ElevateX Student Placement Preparation & Progress Tracking Workspace.">
+  <title>ElevateX — Student Placement Workspace</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script>
+    (function () {
+      const token = localStorage.getItem("jwt");
+      const userStr = localStorage.getItem("user");
+      if (!token || !userStr) {
+        window.location.href = "/login.html";
+        return;
+      }
+      try {
+        JSON.parse(userStr);
+      } catch (_) {
+        window.location.href = "/login.html";
+      }
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="header" role="banner">
+    <div class="header__brand">
+      <a href="/" class="header__brand-link">
+        <span class="header__logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/>
+          </svg>
+        </span>
+        <div>
+          <div class="header__name">ElevateX</div>
+          <div class="header__subtitle">Student Placement OS</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="header__actions">
+      <span class="tag tag--blue" id="header-pri-pill" title="Composite Placement Readiness Index">PRI: -- / 100</span>
+      <button class="header__profile" id="header-profile-btn" type="button" aria-label="Open placement profile">
+        <span class="avatar avatar--sm" id="user-avatar-initials" aria-hidden="true">ST</span>
+        <span class="header__user-name" id="user-display-name">Student</span>
+      </button>
+      <a href="/login.html" class="btn btn-soft btn-sm" id="btn-switch-student">Switch Student</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-signout">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="app">
+    <nav class="sidebar" role="navigation" aria-label="Workspace navigation">
+      <div>
+        <div class="sidebar__section-label">Analytics &amp; Prep</div>
+        <ul class="sidebar__list">
+          <li><button class="sidebar__item sidebar__item--active" data-view="dashboard" type="button" aria-current="page"><span>Analytics Dashboard</span></button></li>
+          <li><button class="sidebar__item" data-view="dsa" type="button"><span>DSA &amp; Topic Mastery</span><span class="sidebar__badge" id="nav-rev-badge">0</span></button></li>
+          <li><button class="sidebar__item" data-view="projects" type="button"><span>Projects &amp; Skills</span></button></li>
+          <li><button class="sidebar__item" data-view="mocks" type="button"><span>Mock Interviews</span></button></li>
+          <li><button class="sidebar__item" data-view="aptitude" type="button"><span>Aptitude &amp; OAs</span></button></li>
+          <li><button class="sidebar__item" data-view="goals" type="button"><span>Goals &amp; Career DAG</span></button></li>
+        </ul>
+
+        <div class="sidebar__section-label" style="margin-top:0.75rem;">Student Community</div>
+        <ul class="sidebar__list">
+          <li><button class="sidebar__item" data-view="community" type="button"><span>Public Q&amp;A &amp; Guides</span><span class="sidebar__badge" id="nav-qa-badge">0</span></button></li>
+          <li><button class="sidebar__item" data-view="profile" type="button"><span>Placement Profile</span></button></li>
+        </ul>
+      </div>
+
+      <div class="sidebar__footer" id="sidebar-readiness-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:700;margin-bottom:0.35rem;">
+          <span>Readiness Index</span>
+          <span id="sidebar-pri-val">--%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sidebar-pri-bar" style="width:0%"></div></div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:0.45rem;" id="sidebar-streak-text">Streak: -- days</div>
+      </div>
+    </nav>
+
+    <main class="content" id="main-content" role="main" aria-live="polite">
+      <div class="card"><p class="card__sub">Loading your student workspace...</p></div>
+    </main>
+  </div>
+
+  <!-- Persistent AI Career Mentor -->
+  <section class="ai-mentor" id="ai-mentor" aria-label="ElevateX AI Career Mentor">
+    <button class="ai-mentor__launcher" id="ai-mentor-toggle" type="button" aria-expanded="false" aria-controls="ai-mentor-panel">
+      <span aria-hidden="true">✦</span> AI Mentor
+    </button>
+    <div class="ai-mentor__panel" id="ai-mentor-panel" hidden>
+      <div class="ai-mentor__head">
+        <div><strong>ElevateX AI Mentor</strong><small>Grounded in your progress and senior guidance</small></div>
+        <button type="button" id="ai-mentor-close" aria-label="Close AI Mentor">×</button>
+      </div>
+      <div class="ai-mentor__messages" id="ai-mentor-messages" aria-live="polite">
+        <div class="ai-message ai-message--assistant">Hey! Ask me about your DSA progress, projects, interviews, aptitude, roadmap, or placement preparation.</div>
+      </div>
+      <form class="ai-mentor__form" id="ai-mentor-form">
+        <textarea id="ai-mentor-input" rows="2" maxlength="4000" placeholder="Ask a question about your preparation..." required></textarea>
+        <button type="submit" id="ai-mentor-send">Send</button>
+      </form>
+      <p class="ai-mentor__note">AI suggestions can be imperfect. Verify important decisions.</p>
+    </div>
+  </section>
+
+
+  <!-- ═══ NATIVE ACCESSIBLE DIALOGS ═══ -->
+
+  <!-- 1. Log/Edit DSA Problem -->
+  <dialog id="dlg-dsa" closedby="any" aria-labelledby="dlg-dsa-title">
+    <div class="dialog-head">
+      <h1 id="dlg-dsa-title">Log DSA Problem</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-dsa" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <form id="form-dsa" novalidate>
+        <input type="hidden" id="dsa-id">
+        <div class="field">
+          <label for="dsa-title">Problem Title *</label>
+          <input id="dsa-title" name="title" required maxlength="200" placeholder="e.g. Longest Increasing Subsequence" autofocus>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="dsa-topic">DSA Topic *</label>
+            <select id="dsa-topic" name="topic" required></select>
+          </div>
+          <div class="field">
+            <label for="dsa-platform">Platform *</label>
+            <select id="dsa-platform" name="platform" required>
+              <option value="LEETCODE">LeetCode</option>
+              <option value="GFG">GeeksforGeeks</option>
+              <option value="CODEFORCES">Codeforces</option>
+              <option value="INTERVIEWBIT">InterviewBit</option>
+              <option value="HACKERRANK">HackerRank</option>
+              <option value="CUSTOM">Custom / Sheet</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field">
+            <label for="dsa-diff">Difficulty *</label>
+            <select id="dsa-diff" name="difficulty" required>
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM" selected>Medium</option>
+              <option value="HARD">Hard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dsa-status">Status *</label>
+            <select id="dsa-status" name="status" required>
+              <option value="SOLVED">Solved</option>
+              <option value="NEEDS_REVISION">Needs Revision</option>
+              <option value="IN_PROGRESS">In Progress</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dsa-date">Solved Date *</label>
+            <input type="date" id="dsa-date" name="solvedDate" required>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field">
+            <label for="dsa-time">Solve Time (mins)</label>
+            <input type="number" id="dsa-time" min="1" max="360" value="25">
+          </div>
+          <div class="field">
+            <label for="dsa-attempts">Attempts</label>
+            <input type="number" id="dsa-attempts" min="1" max="50" value="1">
+          </div>
+          <div class="field">
+            <label for="dsa-conf">Confidence (1–5)</label>
+            <select id="dsa-conf">
+              <option value="5">5 - Instant Recall</option>
+              <option value="4" selected>4 - Solid</option>
+              <option value="3">3 - Took Hints</option>
+              <option value="2">2 - Shaky</option>
+              <option value="1">1 - Re-solve Soon</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="dsa-url">Problem Link (optional)</label>
+          <input type="url" id="dsa-url" placeholder="https://leetcode.com/problems/..." autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="dsa-notes">Pattern &amp; Complexity Takeaway</label>
+          <textarea id="dsa-notes" rows="2" placeholder="e.g. DP with binary search gives O(N log N)"></textarea>
+        </div>
+        <label class="check-pill" style="margin-bottom:0.85rem;">
+          <input type="checkbox" id="dsa-revision">
+          <span>Flag in Spaced Revision Radar</span>
+        </label>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-dsa">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Problem</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 2. Add/Edit Project -->
+  <dialog id="dlg-project" closedby="any" aria-labelledby="dlg-project-title">
+    <div class="dialog-head">
+      <h1 id="dlg-project-title">Add Portfolio Project</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-project" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <form id="form-project" novalidate>
+        <input type="hidden" id="proj-id">
+        <div class="field">
+          <label for="proj-title">Project Title *</label>
+          <input id="proj-title" required maxlength="180" placeholder="e.g. Distributed Rate Limiter Gateway" autofocus>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="proj-cat">Domain</label>
+            <select id="proj-cat">
+              <option value="FULL_STACK">Full Stack</option>
+              <option value="BACKEND">Backend / Systems</option>
+              <option value="AI_ML">AI / ML</option>
+              <option value="CLOUD_DEVOPS">Cloud / DevOps</option>
+              <option value="MOBILE">Mobile</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="proj-status">Status</label>
+            <select id="proj-status">
+              <option value="IDEATION">Ideation</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="DEPLOYED">Deployed Live</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="proj-stack">Tech Stack (comma-separated)</label>
+          <input id="proj-stack" placeholder="Java, Spring Boot, Redis, MySQL, React">
+        </div>
+        <div class="field">
+          <label for="proj-impact">Quantifiable Impact Metric</label>
+          <input id="proj-impact" placeholder="e.g. Cut P95 query latency by 42% using composite indexes">
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="proj-github">GitHub Repo URL</label>
+            <input type="url" id="proj-github" placeholder="https://github.com/..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="proj-live">Live Demo URL</label>
+            <input type="url" id="proj-live" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+        </div>
+        <div class="field">
+          <label for="proj-summary">Engineering Summary</label>
+          <textarea id="proj-summary" rows="2"></textarea>
+        </div>
+        <fieldset style="border:0;">
+          <legend style="font-size:0.82rem;font-weight:700;margin-bottom:0.45rem;">Placement Proof Checklist</legend>
+          <div class="check-grid">
+            <label class="check-pill"><input type="checkbox" id="proj-readme"><span>Quality README</span></label>
+            <label class="check-pill"><input type="checkbox" id="proj-deployed"><span>Deployed Live</span></label>
+            <label class="check-pill"><input type="checkbox" id="proj-tests"><span>Automated Tests</span></label>
+            <label class="check-pill"><input type="checkbox" id="proj-arch"><span>Architecture Diagram</span></label>
+          </div>
+        </fieldset>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-project">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 3. Add/Update Technical Skill -->
+  <dialog id="dlg-skill" closedby="any" aria-labelledby="dlg-skill-title">
+    <div class="dialog-head">
+      <h1 id="dlg-skill-title">Add / Update Technical Skill</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-skill" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <form id="form-skill" novalidate>
+        <input type="hidden" id="skill-id">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="skill-name">Skill Name *</label>
+            <input id="skill-name" required maxlength="100" placeholder="e.g. Kubernetes, System Design" autofocus>
+          </div>
+          <div class="field">
+            <label for="skill-cat">Category</label>
+            <select id="skill-cat">
+              <option value="LANGUAGES">Languages</option>
+              <option value="FRAMEWORKS">Frameworks</option>
+              <option value="DATABASES">Databases</option>
+              <option value="CS_FUNDAMENTALS">CS Fundamentals</option>
+              <option value="TOOLS_CLOUD">Cloud &amp; DevOps</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="skill-prof">Current Proficiency (%)</label>
+            <input type="number" id="skill-prof" min="0" max="100" value="70" required>
+          </div>
+          <div class="field">
+            <label for="skill-target">Target Proficiency (%)</label>
+            <input type="number" id="skill-target" min="10" max="100" value="85" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="skill-notes">Evidence / Study Notes</label>
+          <input id="skill-notes" placeholder="e.g. Practiced indexing & transaction isolation">
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-skill">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Skill</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 4. Log Mock Interview -->
+  <dialog id="dlg-mock" closedby="any" aria-labelledby="dlg-mock-title">
+    <div class="dialog-head">
+      <h1 id="dlg-mock-title">Log Mock Interview</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-mock" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <form id="form-mock" novalidate>
+        <div class="field">
+          <label for="mock-title">Session Title *</label>
+          <input id="mock-title" required placeholder="e.g. Amazon SDE-1 Mock DSA Round" autofocus>
+        </div>
+        <div class="form-row-3">
+          <div class="field">
+            <label for="mock-company">Target Company</label>
+            <input id="mock-company" value="Amazon" placeholder="Amazon, Zoho...">
+          </div>
+          <div class="field">
+            <label for="mock-round">Round Type</label>
+            <select id="mock-round">
+              <option value="DSA_CODING">DSA Coding</option>
+              <option value="SYSTEM_DESIGN">System Design</option>
+              <option value="CORE_CS">Core CS</option>
+              <option value="HR_BEHAVIORAL">HR / Behavioral</option>
+              <option value="FULL_LOOP">Full Loop</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mock-date">Date</label>
+            <input type="date" id="mock-date" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="mock-interviewer">Interviewer</label>
+            <input id="mock-interviewer" value="Peer Student Mock" placeholder="Name or Self Timed">
+          </div>
+          <div class="field">
+            <label for="mock-type">Format</label>
+            <select id="mock-type">
+              <option value="PEER">Peer Student Mock</option>
+              <option value="SELF_TIMED">Self Timed</option>
+              <option value="AI_MOCK">AI Mock</option>
+              <option value="CAMPUS_MOCK">Campus Placement Mock</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label for="mock-ps">Problem Solving (0–100)</label><input type="number" id="mock-ps" min="0" max="100" value="78" required></div>
+          <div class="field"><label for="mock-cq">Code Quality (0–100)</label><input type="number" id="mock-cq" min="0" max="100" value="76" required></div>
+          <div class="field"><label for="mock-cs">CS Fundamentals (0–100)</label><input type="number" id="mock-cs" min="0" max="100" value="74" required></div>
+          <div class="field"><label for="mock-comm">Communication (0–100)</label><input type="number" id="mock-comm" min="0" max="100" value="72" required></div>
+        </div>
+        <div class="field"><label for="mock-strengths">Strengths</label><input id="mock-strengths" placeholder="What went well?"></div>
+        <div class="field"><label for="mock-improve">Improvement Areas</label><input id="mock-improve" placeholder="Where did you lose points?"></div>
+        <div class="field"><label for="mock-actions">Action Items</label><input id="mock-actions" placeholder="Next concrete fix"></div>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-mock">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Mock Scorecard</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 5. Log Aptitude Test -->
+  <dialog id="dlg-aptitude" closedby="any" aria-labelledby="dlg-apt-title">
+    <div class="dialog-head">
+      <h1 id="dlg-apt-title">Log Aptitude / OA Test</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-aptitude" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <form id="form-aptitude" novalidate>
+        <div class="field">
+          <label for="apt-name">Test Name *</label>
+          <input id="apt-name" required placeholder="e.g. Quantitative Probability Drill #2" autofocus>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="apt-cat">Category *</label>
+            <select id="apt-cat">
+              <option value="QUANTITATIVE">Quantitative Aptitude</option>
+              <option value="LOGICAL_REASONING">Logical Reasoning</option>
+              <option value="VERBAL_ABILITY">Verbal Ability</option>
+              <option value="CS_CORE_MCQ">CS Core MCQs</option>
+              <option value="FULL_OA_SIMULATION">Full OA Simulation</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="apt-sub">Sub-topic</label>
+            <input id="apt-sub" placeholder="e.g. Permutations, DBMS, Syllogisms">
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field"><label for="apt-total">Total Qs *</label><input type="number" id="apt-total" min="1" max="200" value="20" required></div>
+          <div class="field"><label for="apt-correct">Correct Qs *</label><input type="number" id="apt-correct" min="0" max="200" value="15" required></div>
+          <div class="field"><label for="apt-date">Date *</label><input type="date" id="apt-date" required></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label for="apt-taken">Time Taken (mins) *</label><input type="number" id="apt-taken" min="1" max="240" value="20" required></div>
+          <div class="field"><label for="apt-limit">Time Limit (mins)</label><input type="number" id="apt-limit" min="1" max="240" value="25"></div>
+        </div>
+        <div class="field">
+          <label for="apt-notes">Weak Sub-topics / Error Notes</label>
+          <textarea id="apt-notes" rows="2" placeholder="Which question types slowed you down?"></textarea>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-aptitude">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Aptitude Score</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 6. Add SMART Goal -->
+  <dialog id="dlg-goal" closedby="any" aria-labelledby="dlg-goal-title">
+    <div class="dialog-head">
+      <h1 id="dlg-goal-title">Set Personal Prep Goal</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-goal" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <form id="form-goal" novalidate>
+        <div class="field">
+          <label for="goal-title">Goal Title *</label>
+          <input id="goal-title" required placeholder="e.g. Solve 15 Graph Problems" autofocus>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="goal-cat">Category</label>
+            <select id="goal-cat">
+              <option value="DSA">DSA</option>
+              <option value="PROJECTS">Projects</option>
+              <option value="MOCK_INTERVIEW">Mock Interview</option>
+              <option value="APTITUDE">Aptitude</option>
+              <option value="SKILLS">Skills</option>
+              <option value="OVERALL">Overall</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="goal-sync">Auto-Sync Metric</label>
+            <select id="goal-sync">
+              <option value="MANUAL">Manual Progress</option>
+              <option value="DSA_SOLVED_TOTAL">Auto: Total DSA Solved</option>
+              <option value="DP_SOLVED">Auto: DP Problems Solved</option>
+              <option value="GRAPHS_SOLVED">Auto: Graph Problems Solved</option>
+              <option value="PROJECTS_READY">Auto: Proof-Ready Projects (70%+)</option>
+              <option value="MOCK_AVG_SCORE">Auto: Mock Interview Avg Score (%)</option>
+              <option value="APTITUDE_AVG_ACCURACY">Auto: Aptitude Avg Accuracy (%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field"><label for="goal-target">Target *</label><input type="number" id="goal-target" min="1" value="15" required></div>
+          <div class="field"><label for="goal-current">Starting Val</label><input type="number" id="goal-current" min="0" value="0"></div>
+          <div class="field"><label for="goal-unit">Unit</label><input id="goal-unit" value="problems"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="goal-priority">Priority</label>
+            <select id="goal-priority">
+              <option value="HIGH">High</option>
+              <option value="MEDIUM" selected>Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="goal-deadline">Target Deadline</label>
+            <input type="date" id="goal-deadline">
+          </div>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-goal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Goal</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 7. Read Student Guide Modal -->
+  <dialog id="dlg-playbook" closedby="any" aria-labelledby="dlg-pb-title">
+    <div class="dialog-head">
+      <h1 id="dlg-pb-title">Student Study Guide</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-playbook" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body" id="dlg-pb-body"></div>
+  </dialog>
+
+  <!-- 8. Send Question Publicly to Students -->
+  <dialog id="dlg-question" closedby="any" aria-labelledby="dlg-q-title">
+    <div class="dialog-head">
+      <h1 id="dlg-q-title">Send Public Student Question</h1>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-question" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p style="font-size:0.82rem;color:var(--muted);background:#eff6ff;border:1px solid #bfdbfe;padding:0.65rem 0.8rem;border-radius:8px;margin-bottom:0.9rem;">
+        Your question is broadcast publicly to fellow students. As soon as <strong>any one student</strong> answers it, the question disappears from all other students and the reply arrives directly in your inbox.
+      </p>
+      <form id="form-ask-dialog" novalidate>
+        <div class="field">
+          <label for="dlg-q-input-title">Question Title *</label>
+          <input id="dlg-q-input-title" name="title" required maxlength="200" autofocus placeholder="e.g. How should I revise Graph algorithms before OA rounds?">
+        </div>
+        <div class="field">
+          <label for="dlg-q-cat">Topic</label>
+          <select id="dlg-q-cat" name="category">
+            <option value="Placement">Placement</option>
+            <option value="Internships">Internships</option>
+            <option value="Academics">Academics</option>
+            <option value="Higher Studies">Higher Studies</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dlg-q-body">Question Details &amp; Context *</label>
+          <textarea id="dlg-q-body" name="questionBody" rows="4" required placeholder="Share what you've tried or where you need help..."></textarea>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-ghost" data-close-dialog="dlg-question">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Question Publicly →</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Career milestone detail dialog: opening a node never changes completion. -->
+  <dialog id="dlg-roadmap-node" class="roadmap-detail-dialog" aria-labelledby="dlg-roadmap-node-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow" id="dlg-roadmap-node-meta">CAREER MILESTONE</p>
+        <h2 id="dlg-roadmap-node-title">Milestone details</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dlg-roadmap-node" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body roadmap-detail-body">
+      <div class="roadmap-detail-section">
+        <h3>What this milestone covers</h3>
+        <p id="dlg-roadmap-node-description"></p>
+      </div>
+      <div class="roadmap-detail-section" id="dlg-roadmap-node-outcome-wrap">
+        <h3>Learning focus and expected outcome</h3>
+        <p id="dlg-roadmap-node-outcome">Use the milestone description as the scope and expected outcome.</p>
+      </div>
+      <div class="roadmap-detail-status" id="dlg-roadmap-node-status"></div>
+    </div>
+    <div class="dialog-foot roadmap-detail-foot">
+      <button type="button" class="btn btn-ghost" data-close-dialog="dlg-roadmap-node">Close</button>
+      <button type="button" class="btn btn-primary" id="btn-roadmap-node-complete">Mark as Completed</button>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

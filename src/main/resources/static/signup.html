@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Registration for ElevateX Placement Preparation & Progress Tracking Platform.">
+  <title>Student Sign Up · ElevateX</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem; }
+    .topbar-inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--primary); text-decoration: none; }
+    .signup-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
+    .signup-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); width: 100%; max-width: 480px; padding: 2.25rem 2rem; }
+    .signup-header { text-align: center; margin-bottom: 1.5rem; }
+    .student-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.22rem 0.7rem; border-radius: 999px; margin-bottom: 0.55rem; }
+    .signup-header h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .signup-header p { color: var(--muted); font-size: 0.88rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.28rem; margin-bottom: 1.15rem; }
+    .form-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .form-input { width: 100%; min-height: 46px; border: 1px solid #94a3b8; border-radius: 8px; padding: 0.68rem 0.85rem; font-size: max(1rem, 1em); color: var(--text); }
+    .form-input:user-invalid { border-color: #dc2626; }
+    .form-input:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.28); outline-offset: 1px; border-color: var(--primary); }
+    .toggle-pass { position: absolute; right: 0.55rem; background: none; border: none; color: var(--primary); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0.35rem 0.5rem; border-radius: 6px; }
+    .hint { font-size: 0.76rem; color: var(--muted); }
+    .btn-submit { width: 100%; min-height: 48px; background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 0.8rem 1rem; font-size: 0.96rem; font-weight: 700; cursor: pointer; margin-top: 0.5rem; }
+    .btn-submit:hover { background: var(--primary-dark); }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+    .alert { padding: 0.75rem 0.9rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; display: none; }
+    .alert-error { background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534; }
+    footer { text-align: center; padding: 1.25rem; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); background: var(--surface); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">ElevateX</a>
+      <a href="/login.html" style="color:var(--primary);font-weight:700;text-decoration:none;font-size:0.86rem;">Already Registered? Student Sign In →</a>
+    </div>
+  </header>
+
+  <main class="signup-wrapper">
+    <section class="signup-card" aria-labelledby="signup-heading">
+      <div class="signup-header">
+        <span class="student-pill">Student Registration Only</span>
+        <h1 id="signup-heading">Create Student Account</h1>
+        <p>Track DSA, projects, mock interviews, aptitude, and collaborate in Public Student Q&amp;A.</p>
+      </div>
+
+      <div class="alert alert-error" id="error-alert" role="alert" aria-live="assertive"></div>
+      <div class="alert alert-success" id="success-alert" role="status" aria-live="polite"></div>
+
+      <form id="signup-form" method="POST" action="/api/v1/auth/register" aria-labelledby="signup-heading" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="regNo"><span>College Register Number *</span><span style="color:var(--primary);font-size:0.75rem;">Unique Student ID</span></label>
+          <input type="text" id="regNo" name="regNo" class="form-input" required placeholder="e.g. 24CS105" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" style="text-transform:uppercase;">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name *</label>
+          <input type="text" id="name" name="name" class="form-input" required placeholder="e.g. Kavya Nair" autocomplete="name" enterkeyhint="next">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">College Email *</label>
+          <input type="email" id="email" name="email" class="form-input" required placeholder="kavya@elevatex.edu" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password *</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" class="form-input" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" aria-describedby="pass-hint" enterkeyhint="done" style="padding-right:3.8rem;">
+            <button type="button" class="toggle-pass" id="toggle-pass" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+          <span class="hint" id="pass-hint">Minimum 6 characters. Every account registers as a Student.</span>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit">Create Student Account →</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>ElevateX · Student Placement Preparation &amp; Progress Tracking Platform</footer>
+
+  <script>
+    const form = document.getElementById("signup-form");
+    const submitBtn = document.getElementById("btn-submit");
+    const errorAlert = document.getElementById("error-alert");
+    const successAlert = document.getElementById("success-alert");
+    const togglePassBtn = document.getElementById("toggle-pass");
+    const regInput = document.getElementById("regNo");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const passInput = document.getElementById("password");
+
+    togglePassBtn.addEventListener("click", () => {
+      const showing = passInput.type === "text";
+      passInput.type = showing ? "password" : "text";
+      togglePassBtn.setAttribute("aria-pressed", String(!showing));
+      togglePassBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      togglePassBtn.textContent = showing ? "Show" : "Hide";
+    });
+
+    function showError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.style.display = "block";
+      successAlert.style.display = "none";
+    }
+
+    function showSuccess(msg) {
+      successAlert.textContent = msg;
+      successAlert.style.display = "block";
+      errorAlert.style.display = "none";
+    }
+
+    [regInput, nameInput, emailInput, passInput].forEach((el) => {
+      el.addEventListener("input", () => el.removeAttribute("aria-invalid"));
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const regNo = regInput.value.trim().toUpperCase();
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passInput.value;
+
+      if (!regNo) { regInput.setAttribute("aria-invalid", "true"); showError("Please enter your Register Number."); regInput.focus(); return; }
+      if (!name) { nameInput.setAttribute("aria-invalid", "true"); showError("Please enter your Full Name."); nameInput.focus(); return; }
+      if (!email || !emailInput.checkValidity()) { emailInput.setAttribute("aria-invalid", "true"); showError("Please enter a valid College Email."); emailInput.focus(); return; }
+      if (password.length < 6) { passInput.setAttribute("aria-invalid", "true"); showError("Password must be at least 6 characters."); passInput.focus(); return; }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating Student Account…";
+
+      try {
+        const res = await fetch("/api/v1/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ regNo, name, email, password, role: "STUDENT" })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          const authData = data.data;
+          const user = { id: authData.userId, regNo: authData.regNo, name: authData.name, email: authData.email, role: authData.role };
+          localStorage.setItem("jwt", authData.token);
+          localStorage.setItem("user", JSON.stringify(user));
+          showSuccess(`Welcome, ${user.name}! Entering Student Workspace…`);
+          setTimeout(() => { window.location.href = "/student.html"; }, 550);
+        } else {
+          showError(data.message || "Registration failed.");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create Student Account →";
+        }
+      } catch (_) {
+        showError("Server connection failed.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Student Account →";
+      }
+    });
+  </script>
+</body>
+</html>
